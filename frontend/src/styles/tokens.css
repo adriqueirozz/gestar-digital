@@ -26,6 +26,7 @@
   /* status do leito */
   --leito-livre-bg: #eaf5ee;   --leito-livre-borda: #5e9e78;
   --leito-ocupado-borda: #8a9a96;
+  --leito-acionar-bg: #fde4de; --leito-acionar-borda: #d9644a;
   --leito-limpeza-bg: #fff1d0; --leito-limpeza-borda: #d9a432;
   --leito-indisp-bg: #e3e7e6;
 

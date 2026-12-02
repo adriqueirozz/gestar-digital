@@ -28,7 +28,11 @@ class Localizacao(Base):
     tipo: Mapped[str] = mapped_column(String(20))  # leito | maca | sala_parto | centro_cirurgico | apoio
     nome: Mapped[str] = mapped_column(String(80))
     enfermaria: Mapped[int | None] = mapped_column(Integer)  # 1 a 9, só para leitos
-    situacao: Mapped[str] = mapped_column(String(20), default="normal")  # normal | limpeza | indisponivel
+    #   normal           -> livre ou ocupado (depende de haver paciente)
+    #   acionar_limpeza  -> a paciente saiu (alta ou mudança de leito); a limpeza precisa ser acionada
+    #   limpeza          -> a equipe iniciou a limpeza
+    #   indisponivel     -> leito fora de uso
+    situacao: Mapped[str] = mapped_column(String(20), default="normal")  # normal | acionar_limpeza | limpeza | indisponivel
     descricao: Mapped[str | None] = mapped_column(String(120))  # local da maca (corredor...)
     ativa: Mapped[bool] = mapped_column(Boolean, default=True)  # maca removida = False
 

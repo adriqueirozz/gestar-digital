@@ -49,11 +49,12 @@ def ocupante(db: Session, localizacao_id: int):
 
 
 def _liberar(local):
-    """Quando a paciente sai de um local: leito vai para limpeza, maca deixa de existir."""
+    """Quando a paciente sai de um local (alta, saída ou mudança de leito):
+    o leito passa para "acionar_limpeza" e a maca deixa de existir."""
     if local is None:
         return
     if local.tipo == "leito":
-        local.situacao = "limpeza"
+        local.situacao = "acionar_limpeza"
     elif local.tipo == "maca":
         local.ativa = False
 
@@ -85,6 +86,8 @@ def alocar(db: Session, paciente, codigo: str, data_hora=None, observacao=None, 
             raise RegraErro("A paciente já está neste local.")
         if destino.situacao == "indisponivel":
             raise RegraErro(f"{destino.nome} está indisponível.")
+        if destino.situacao == "acionar_limpeza":
+            raise RegraErro(f"{destino.nome} aguarda limpeza. Conclua a limpeza e libere o leito antes.")
         if destino.situacao == "limpeza":
             raise RegraErro(f"{destino.nome} está em limpeza. Libere o leito antes.")
         outra = ocupante(db, destino.id)

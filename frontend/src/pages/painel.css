@@ -64,6 +64,7 @@
 .amostra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .amostra-livre { background: var(--leito-livre-bg); border: 1px dashed var(--leito-livre-borda); }
 .amostra-ocupado { background: #fff; border: 1px solid var(--leito-ocupado-borda); }
+.amostra-acionar_limpeza { background: var(--leito-acionar-bg); border: 1px solid var(--leito-acionar-borda); }
 .amostra-limpeza { background: var(--leito-limpeza-bg); border: 1px solid var(--leito-limpeza-borda); }
 .chip[aria-pressed="true"] .amostra { border-color: #fff; }
 .filtro-perfil {
@@ -87,6 +88,8 @@
 .leito-estado { font-size: 14px; font-weight: 600; }
 .leito.livre { background: var(--leito-livre-bg); border: 1px dashed var(--leito-livre-borda); }
 .leito.livre .leito-estado { color: var(--ok-tx); }
+.leito.acionar_limpeza { background: var(--leito-acionar-bg); border: 1px solid var(--leito-acionar-borda); }
+.leito.acionar_limpeza .leito-estado { color: var(--alerta-tx); }
 .leito.limpeza { background: var(--leito-limpeza-bg); border: 1px solid var(--leito-limpeza-borda); }
 .leito.limpeza .leito-estado { color: var(--aviso-tx); }
 .leito.indisponivel {

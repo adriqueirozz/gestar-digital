@@ -68,6 +68,7 @@ def painel(db: Session = Depends(get_db)):
     por_id = {l.id: l for l in locais}
 
     def situacao(l):
+        # normal -> livre/ocupado; acionar_limpeza, limpeza e indisponivel seguem como estão no banco
         if l.situacao != "normal":
             return l.situacao
         return "ocupado" if l.id in por_local else "livre"
@@ -87,6 +88,8 @@ def painel(db: Session = Depends(get_db)):
     total = sum(1 for l in leitos if l.situacao != "indisponivel")
     ocupados = sum(1 for l in leitos if situacao(l) == "ocupado")
     indisponiveis = sum(1 for l in leitos if l.situacao == "indisponivel")
+    acionar_limpeza = sum(1 for l in leitos if l.situacao == "acionar_limpeza")
+    em_limpeza = sum(1 for l in leitos if l.situacao == "limpeza")
     percentual = round(ocupados / total * 100) if total else 0
 
     config = db.query(models.Configuracao).filter_by(chave="limite_lotacao").first()
@@ -129,7 +132,8 @@ def painel(db: Session = Depends(get_db)):
 
     return {
         "ocupacao": {"ocupados": ocupados, "total": total, "percentual": percentual,
-                     "indisponiveis": indisponiveis, "limite": limite, "alerta": percentual >= limite},
+                     "indisponiveis": indisponiveis, "limite": limite, "alerta": percentual >= limite,
+                     "acionar_limpeza": acionar_limpeza, "em_limpeza": em_limpeza},
         "sem_leito": len(macas),
         "aguardando": sum(1 for f in fila if f["onde"].startswith("Recém")),
         "salas": {"parto_em_uso": sum(1 for s in salas_parto if s["paciente"]), "parto_total": len(salas_parto),

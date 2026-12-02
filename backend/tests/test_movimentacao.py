@@ -22,26 +22,34 @@ def local(db, codigo):
     return db.query(models.Localizacao).filter_by(codigo=codigo).one()
 
 
-def test_alocar_e_mover_deixa_leito_em_limpeza(db):
+def test_alocar_e_mover_deixa_leito_para_acionar_limpeza(db):
     catalogo(db)
     p = paciente(db)
     movimentacao.alocar(db, p, "E1A")
     movimentacao.alocar(db, p, "E1B")
-    assert local(db, "E1A").situacao == "limpeza"
+    assert local(db, "E1A").situacao == "acionar_limpeza"
     assert p.localizacao.codigo == "E1B"
     assert sorted(m.motivo for m in p.movimentacoes) == ["alocacao", "movimentacao"]
 
 
-def test_recusa_leito_ocupado_e_em_limpeza(db):
+def test_recusa_leito_ocupado_aguardando_limpeza_e_em_limpeza(db):
     catalogo(db)
     a, b = paciente(db, 1), paciente(db, 2)
     movimentacao.alocar(db, a, "E1A")
     with pytest.raises(HTTPException) as erro:
         movimentacao.alocar(db, b, "E1A")
     assert erro.value.status_code == 409
-    movimentacao.alocar(db, a, "E1B")          # E1A vira limpeza
+    movimentacao.alocar(db, a, "E1B")          # E1A vira acionar_limpeza
     with pytest.raises(HTTPException):
         movimentacao.alocar(db, b, "E1A")
+    local(db, "E1A").situacao = "limpeza"      # limpeza iniciada: continua bloqueado
+    db.commit()
+    with pytest.raises(HTTPException):
+        movimentacao.alocar(db, b, "E1A")
+    local(db, "E1A").situacao = "normal"       # limpeza concluída: leito liberado
+    db.commit()
+    movimentacao.alocar(db, b, "E1A")
+    assert b.localizacao.codigo == "E1A"
 
 
 def test_parto_vira_puerpera_e_nao_duplica(db):
@@ -61,7 +69,7 @@ def test_saida_libera_leito_e_bloqueia_novas_acoes(db):
     movimentacao.alocar(db, p, "E1A")
     movimentacao.registrar_saida(db, p, "casa")
     assert p.status == "saiu" and p.localizacao_id is None and p.desfecho == "casa"
-    assert local(db, "E1A").situacao == "limpeza"
+    assert local(db, "E1A").situacao == "acionar_limpeza"
     with pytest.raises(HTTPException):
         movimentacao.alocar(db, p, "E1B")
 

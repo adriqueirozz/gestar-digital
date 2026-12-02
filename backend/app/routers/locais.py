@@ -9,7 +9,7 @@ from app.services.movimentacao import RegraErro, ocupante
 
 router = APIRouter(prefix="/locais", tags=["locais"])
 
-SITUACOES = {"normal", "limpeza", "indisponivel"}
+SITUACOES = {"normal", "acionar_limpeza", "limpeza", "indisponivel"}
 
 
 class SituacaoIn(BaseModel):
@@ -55,7 +55,7 @@ def destinos(db: Session = Depends(get_db)):
 def mudar_situacao(codigo: str, corpo: SituacaoIn, db: Session = Depends(get_db)):
     local = _local(db, codigo)
     if local.tipo != "leito":
-        raise RegraErro("Só leitos têm situação (livre, limpeza, indisponível).", 422)
+        raise RegraErro("Só leitos têm situação (livre, acionar limpeza, em limpeza, indisponível).", 422)
     if corpo.situacao not in SITUACOES:
         raise RegraErro("Situação inválida.", 422)
     if corpo.situacao != "normal" and ocupante(db, local.id) is not None:

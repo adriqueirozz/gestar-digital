@@ -173,7 +173,7 @@ export function ModalPaciente({ id, onFechar, onMudou, onAlocar }) {
                 </select>
               </Campo>
               <Horario valor={saida.data_hora} onMudar={(v) => setSaida({ ...saida, data_hora: v })} />
-              <p className="nota">O leito vai para limpeza automaticamente.</p>
+              <p className="nota">O leito fica como "Acionar limpeza" automaticamente.</p>
               <div className="linha-acoes">
                 <Botao variante="primario" disabled={ocupado}
                   onClick={() => executar(async () => { await registrarSaida(id, saida); onMudou(); onFechar(); })}>
@@ -394,7 +394,7 @@ export function ModalLeito({ leito, onFechar, onMudou }) {
       onMudou();
       onFechar();
     });
-  const ROTULO = { livre: "Livre", limpeza: "Em limpeza", indisponivel: "Indisponível" };
+  const ROTULO = { livre: "Livre", acionar_limpeza: "Acionar limpeza", limpeza: "Em limpeza", indisponivel: "Indisponível" };
   const titulo = `Enf. ${leito.codigo.slice(1, -1)} · Leito ${leito.codigo.slice(-1)}`;
 
   return (
@@ -402,16 +402,18 @@ export function ModalLeito({ leito, onFechar, onMudou }) {
       <div className="modal-corpo">
         {erro && <p className="erro" role="alert">{erro}</p>}
         <div className="linha-acoes">
+          {leito.situacao === "acionar_limpeza" && <Botao variante="primario" disabled={ocupado} onClick={() => mudar("limpeza")}>Iniciar limpeza</Botao>}
           {leito.situacao === "limpeza" && <Botao variante="primario" disabled={ocupado} onClick={() => mudar("normal")}>Limpeza concluída: liberar leito</Botao>}
           {leito.situacao === "indisponivel" && <Botao variante="primario" disabled={ocupado} onClick={() => mudar("normal")}>Tornar disponível</Botao>}
           {leito.situacao === "livre" && (
             <>
-              <Botao disabled={ocupado} onClick={() => mudar("limpeza")}>Marcar em limpeza</Botao>
+              <Botao disabled={ocupado} onClick={() => mudar("acionar_limpeza")}>Acionar limpeza</Botao>
               <Botao disabled={ocupado} onClick={() => mudar("indisponivel")}>Marcar indisponível</Botao>
             </>
           )}
         </div>
         {leito.situacao === "livre" && <p className="nota">Para ocupar este leito, use Alocar na fila de espera.</p>}
+        {leito.situacao === "acionar_limpeza" && <p className="nota">A paciente saiu deste leito. Inicie a limpeza e, ao terminar, libere o leito.</p>}
       </div>
     </Modal>
   );

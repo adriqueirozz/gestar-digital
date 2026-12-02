@@ -10,10 +10,10 @@ import { ModalAlocar, ModalLeito, ModalMaca, ModalPaciente } from "./ModaisPaine
 import "./painel.css";
 
 const NOME_PERFIL = { gestante: "Gestante", puerpera: "Puérpera", abortamento: "Abortamento" };
-const ROTULO_ESTADO = { livre: "Livre", ocupado: "Ocupado", limpeza: "Em limpeza", indisponivel: "Indisponível" };
+const ROTULO_ESTADO = { livre: "Livre", ocupado: "Ocupado", acionar_limpeza: "Acionar limpeza", limpeza: "Em limpeza", indisponivel: "Indisponível" };
 const CLASSE_PRIORIDADE = { Alta: "alta", Média: "media", Normal: "normal" };
 // filtro por situação: o chip também serve de legenda (amostra da cor) e mostra a contagem
-const SITUACOES = [["livre", "Livres"], ["ocupado", "Ocupados"], ["limpeza", "Em limpeza"]];
+const SITUACOES = [["livre", "Livres"], ["ocupado", "Ocupados"], ["acionar_limpeza", "Acionar limpeza"], ["limpeza", "Em limpeza"]];
 
 function formatarEspera(min) {
   if (min == null) return "sem hora de entrada";
@@ -124,7 +124,7 @@ export default function Painel() {
       <section className="resumo" aria-label="Resumo do COB">
         <Indicador rotulo="Leitos ocupados" valor={`${ocupacao.ocupados}/${ocupacao.total}`} extra={`${ocupacao.percentual}%`}
           destaque={ocupacao.alerta}
-          titulo={`${ocupacao.total} leitos disponíveis e ${ocupacao.indisponiveis} indisponível(is). Alerta a partir de ${ocupacao.limite}%.`}>
+          titulo={`${ocupacao.total} leitos disponíveis e ${ocupacao.indisponiveis} indisponível(is). ${ocupacao.acionar_limpeza} aguardando acionar a limpeza e ${ocupacao.em_limpeza} em limpeza. Alerta a partir de ${ocupacao.limite}%.`}>
           <div className="barra" aria-hidden="true"><div style={{ width: `${Math.min(ocupacao.percentual, 100)}%` }} /></div>
         </Indicador>
         <Indicador rotulo="Aguardando leito" valor={fila.length} extra={sem_leito ? `${sem_leito} em maca` : null}
